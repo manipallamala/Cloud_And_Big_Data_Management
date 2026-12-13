@@ -1,0 +1,15 @@
+name: Basic checks
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check index.html exists
+        run: test -f index.html
+      - name: Look for accidental secrets
+        run: |
+          if grep -rEi "(password|secret|api[_-]?key)\s*=" --include="*.html" --include="*.txt" . ; then
+            echo "Possible secret found"
+            exit 1
+          fi
